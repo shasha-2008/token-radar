@@ -79,7 +79,9 @@
 
   function renderBoard() {
     var list = sortedRows(filteredRows());
-    var max = list.length ? list[0].implied_value_usd : 1;
+    // Bars are scaled to the board's top value, not the first row of the current sort:
+    // sorting by name or age used to make every bar full-width (or overflow the track).
+    var max = DATA.rows.length ? DATA.rows[0].implied_value_usd : 1;
     var html = list.map(function (r) {
       var growth = r.change_7d === null ? 'n/a' : fmtPct(r.change_7d);
       var gc = r.change_7d === null ? '' : r.change_7d >= 0 ? 'pos' : 'neg';
@@ -116,7 +118,7 @@
     var rows = DATA.comps.map(function (c) {
       return '<tr><td>' + esc(c.category) + '</td><td class="num">' + c.peers + '</td><td class="num">' + c.median_multiple.toFixed(2) + 'x</td><td>category median</td></tr>';
     }).join('');
-    rows += '<tr><td>All categories (global fallback)</td><td class="num">' + DATA.rows.length + '</td><td class="num">' + DATA.global_median.toFixed(2) + 'x</td><td>global median — used when a category has under 3 live peers</td></tr>';
+    rows += '<tr><td>All categories (global fallback)</td><td class="num">' + DATA.global_peers + '</td><td class="num">' + DATA.global_median.toFixed(2) + 'x</td><td>global median — used when a category has under 3 live peers</td></tr>';
     compEl.innerHTML = rows;
   }
 
