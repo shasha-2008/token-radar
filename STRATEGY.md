@@ -86,7 +86,9 @@ green), a hero with live stats, and filters the starter lacks — search, catego
 floor and five sort orders — plus three views (Pre-token board, Live token, Comps) where the
 starter has two. Every detail drawer shows the full model breakdown, the one-sentence
 reasoning, and the farm plan, and the page recomputes the row's implied value from the
-snapshot figures and checks it against board.json.
+snapshot figures and checks it against board.json. The Comps tab's global-fallback row shows
+the true live-peer count (144 on this snapshot) from the model, and the board's value bars are
+scaled to the board's top value so they stay comparable under any sort order.
 
 ## What changed vs the starter
 
