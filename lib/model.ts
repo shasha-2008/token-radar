@@ -206,6 +206,8 @@ export interface RadarData {
   live_size: number;
   comps: CompRow[];
   global_median: number;
+  /** Live-token protocols that priced the global median (the Comps tab shows this, not the board size). */
+  global_peers: number;
   rows: RadarRow[];
   live: LiveRow[];
 }
@@ -549,6 +551,7 @@ export function buildRadar(snapshot: Snapshot, model: ModelConstants = MODEL): {
     live_size: live.length,
     comps: [...comps.by_category.values()].sort((a, b) => b.median_multiple - a.median_multiple),
     global_median: comps.global_median,
+    global_peers: comps.global_peers,
     rows: board.map(radarRow),
     live,
   };
