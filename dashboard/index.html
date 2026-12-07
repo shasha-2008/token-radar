@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <div class="brand"><span class="radar-dot" aria-hidden="true"></span><span class="brand-name">TOKEN&nbsp;RADAR</span></div>
+    <div class="topbar-meta"><span id="meta-date"></span><span>DefiLlama protocol snapshot</span><span id="meta-model"></span></div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <p class="kicker">Pre-token protocols · ranked by implied launch value</p>
+      <h1>The radar finds the tokens that do not exist yet.</h1>
+      <p class="lede">Every protocol with at least $50M of TVL and no token on record, plus the 160 largest pre-token protocols below that floor — each priced from what live-token peers in its own category actually trade at, and each with a farm plan that says what to do, what it costs and how long it takes. Implied value is a model, not a promise: no token may ever come.</p>
+    </div>
+    <dl class="stats" id="stats"></dl>
+  </section>
+
+  <section class="controls" aria-label="Filter the board">
+    <div class="field grow">
+      <label for="q">Search</label>
+      <input id="q" type="search" placeholder="Name, slug, category or chain…" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="category">Category</label>
+      <select id="category"></select>
+    </div>
+    <div class="field">
+      <label for="chain">Chain</label>
+      <select id="chain"></select>
+    </div>
+    <div class="field">
+      <label for="tvl">TVL at least</label>
+      <select id="tvl">
+        <option value="0">Any size</option>
+        <option value="100000000">$100M+</option>
+        <option value="500000000">$500M+</option>
+        <option value="1000000000">$1B+</option>
+        <option value="5000000000">$5B+</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="implied">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day growth</option>
+        <option value="age">Age listed</option>
+        <option value="name">Name A–Z</option>
+      </select>
+    </div>
+    <div class="field">
+      <span class="label-like" id="tabs-label">Token status</span>
+      <div class="tabs" role="group" aria-labelledby="tabs-label">
+        <button type="button" id="tab-pre" aria-pressed="true">Pre-token</button>
+        <button type="button" id="tab-live" aria-pressed="false">Live token</button>
+        <button type="button" id="tab-comps" aria-pressed="false">Comps</button>
+      </div>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </section>
+
+  <section id="board-panel" aria-label="Ranked board">
+    <div class="table-wrap">
+      <table id="board">
+        <caption>Pre-token protocols, strongest implied value first. Select a row for its model breakdown and farm plan.</caption>
+        <thead><tr>
+          <th scope="col" class="num">Rank</th>
+          <th scope="col">Protocol</th>
+          <th scope="col" class="num">TVL</th>
+          <th scope="col" class="num">7d</th>
+          <th scope="col" class="num">Age</th>
+          <th scope="col">Implied value</th>
+          <th scope="col">Token</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="empty" hidden>
+      <h2>No protocol matches that filter</h2>
+      <p>Clear the search or widen the filters to see the board again.</p>
+      <button type="button" class="btn" id="clear-filters">Clear filters</button>
+    </div>
+  </section>
+
+  <section id="live-panel" class="panel" hidden aria-label="Live-token protocols">
+    <h2>Already trading — set aside, not ranked</h2>
+    <p class="sub">These protocols record a token, so their market cap is a fact, not a model. The 24 largest by market cap are shown here; they are never mixed into the pre-token ranking.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Protocol</th><th scope="col" class="num">TVL</th><th scope="col" class="num">7d</th><th scope="col" class="num">Market cap</th><th scope="col">Token</th>
+        </tr></thead>
+        <tbody id="live-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="comps-panel" class="panel" hidden aria-label="Comps table">
+    <h2>What a category is worth per dollar of TVL</h2>
+    <p class="sub">Each multiple is the median market-cap / TVL across the category's live-token peers, winsorised to 0.01–3.00 first so one tiny-TVL outlier cannot set a category's price. Categories with fewer than 3 live peers fall back to the global median.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th scope="col">Category</th><th scope="col" class="num">Live peers</th><th scope="col" class="num">Median multiple</th><th scope="col">Priced by</th>
+        </tr></thead>
+        <tbody id="comp-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="panel model" aria-label="How the model works">
+    <h2>How implied value is computed</h2>
+    <p class="sub">One function scores every protocol. No name is special-cased and no row is hand-picked; the page recomputes each row from the snapshot figures and checks the number board.json carries.</p>
+    <p class="formula" id="formula"></p>
+    <ul class="model-notes">
+      <li><b>Comps first.</b> The multiple comes from live-token peers in the protocol's own category — the market's own price for a protocol like this — not from a fixed constant.</li>
+      <li><b>Size bends the multiple.</b> Bigger protocols earn less per TVL dollar: −6% per decade of TVL away from $100M, clamped to 0.80–1.20.</li>
+      <li><b>Growth, breadth, maturity.</b> 7-day TVL change (clamped −50% to +100%) passes at 0.6×; each extra chain adds 4% (up to 4); age runs 0.70 at listing to 1.00 after three years.</li>
+      <li><b>What it is not.</b> The board does not predict whether or when a token launches, and it never names a points program or promises an airdrop. A protocol on this board may still record a token its DefiLlama entry does not carry.</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    <p>Snapshot <span id="foot-date"></span> · Source: <span id="foot-source"></span> · Model <span id="foot-model"></span> · Built from the sealed snapshot only; the page makes no network request.</p>
+  </footer>
+</main>
+
+<dialog id="detail" class="detail" aria-labelledby="detail-title">
+  <div id="detail-body"></div>
+</dialog>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
